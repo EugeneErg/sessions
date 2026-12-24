@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EugeneErg\Sessions;
 
 use InvalidArgumentException;
+use Override;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -12,7 +13,7 @@ use Psr\Http\Message\ServerRequestInterface;
  * Carries the token between the browser and the server. The scripts of the page do not see it, it goes only over HTTPS,
  * and a form of another site does not send it.
  */
-final readonly class SessionCookie
+final readonly class SessionCookie implements TokenSource
 {
     /**
      * @param string $name     "__Host-" makes the browser refuse a cookie of a subdomain or without HTTPS
@@ -31,7 +32,7 @@ final readonly class SessionCookie
         }
     }
 
-    /** The token for {@see Sessions::find()}; empty when there is none, and nobody has such a token. */
+    #[Override]
     public function read(ServerRequestInterface $request): string
     {
         $token = $request->getCookieParams()[$this->name] ?? '';

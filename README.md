@@ -1,6 +1,6 @@
 # eugene-erg/sessions
 
-Remembers who has signed in. It gives the browser a token, tells whose request comes with it, shows a user where they are signed in, and ends any of these sign-ins or all of them.
+Remembers who has signed in. It gives a browser or a mobile application a token, tells whose request comes with it, shows a user where they are signed in, and ends any of these sign-ins or all of them.
 
 ```bash
 composer require eugene-erg/sessions
@@ -73,7 +73,24 @@ Make them shorter, and the sessions that are there already obey too.
 - **A page on your own subdomain is not another site** for `SameSite`. If strangers may put pages there, check the `Origin` header of the requests that change something.
 - For a development without HTTPS: `new SessionCookie('session', isSecure: false)`.
 
-The token may travel otherwise, for example in a header of a mobile application: `find()` takes the token, and does not know about the cookie.
+## Where the token is
+
+| `TokenSource` | Who sends it | |
+|---|---|---|
+| `BearerToken` | any client: a mobile application, another server, a front that keeps the token by itself | `Authorization: Bearer 5f1c…` |
+| `SessionCookie` | a browser, by itself | scripts of the page do not see the token |
+
+```php
+$bearer = new BearerToken();
+
+$response = $json->answer(['token' => $started->token]);     // at the sign-in, with "Cache-Control: no-store"
+$session = $sessions->find($bearer->read($request));         // any request after that
+```
+
+**Choose one for an address, or for a group of them.** An address that looks for the token here and there answers who knows whom, when both come.
+
+- Scripts can read a token that the page keeps, and an injected script too. Where that matters, take the cookie.
+- An application signs out by `$sessions->end()`, and forgets the token.
 
 ## The storage
 

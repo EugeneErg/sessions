@@ -1,6 +1,6 @@
 {
     "name": "eugene-erg/sessions",
-    "description": "Remembers who has signed in: opaque tokens in a cookie, a list of the sign-ins and their end; the storage is a contract",
+    "description": "Remembers who has signed in: opaque tokens in a cookie or a header, a list of the sign-ins and their end; the storage is a contract",
     "type": "library",
     "homepage": "https://github.com/EugeneErg/sessions",
     "license": "MIT",
@@ -13,6 +13,7 @@
         "sign-in",
         "authentication",
         "cookie",
+        "bearer",
         "psr-7"
     ],
     "require": {
