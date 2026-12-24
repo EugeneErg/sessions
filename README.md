@@ -73,24 +73,23 @@ Make them shorter, and the sessions that are there already obey too.
 - **A page on your own subdomain is not another site** for `SameSite`. If strangers may put pages there, check the `Origin` header of the requests that change something.
 - For a development without HTTPS: `new SessionCookie('session', isSecure: false)`.
 
-## Not only a browser
+## Where the token is
 
-A mobile application or another server keeps the token by itself and sends it in a header:
-
-```
-Authorization: Bearer 5f1c…
-```
-
-`SessionToken` reads both, so one address serves all of them:
+| `TokenSource` | Who sends it | |
+|---|---|---|
+| `BearerToken` | any client: a mobile application, another server, a front that keeps the token by itself | `Authorization: Bearer 5f1c…` |
+| `SessionCookie` | a browser, by itself | scripts of the page do not see the token |
 
 ```php
-$token = new SessionToken($cookie);
+$bearer = new BearerToken();
 
-$session = $sessions->find($token->read($request));
+$response = $json->answer(['token' => $started->token]);     // at the sign-in, with "Cache-Control: no-store"
+$session = $sessions->find($bearer->read($request));         // any request after that
 ```
 
-- **Give the token to those only who ask for it.** To an application answer with `$started->token` in the body, with `Cache-Control: no-store`. To a page of your site write the cookie and nothing else: a token that scripts can read is what an injected script steals.
-- **The header decides when it is there.** With a token that is over, the request is of a guest, even if the cookie is good.
+**Choose one for an address, or for a group of them.** An address that looks for the token here and there answers who knows whom, when both come.
+
+- Scripts can read a token that the page keeps, and an injected script too. Where that matters, take the cookie.
 - An application signs out by `$sessions->end()`, and forgets the token.
 
 ## The storage
