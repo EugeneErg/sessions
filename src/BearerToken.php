@@ -13,6 +13,6 @@ final readonly class BearerToken implements TokenSource
     #[Override]
     public function read(ServerRequestInterface $request): string
     {
-        return preg_match('/^Bearer +(.+)$/i', $request->getHeaderLine('Authorization'), $found) === 1 ? $found[1] : '';
+        return preg_match('/^Bearer +(.+)/i', $request->getHeaderLine('Authorization'), $found) === 1 ? $found[1] : '';
     }
 }
