@@ -1,6 +1,6 @@
 # eugene-erg/sessions
 
-Remembers who has signed in. It gives the browser a token, tells whose request comes with it, shows a user where they are signed in, and ends any of these sign-ins or all of them.
+Remembers who has signed in. It gives a browser or a mobile application a token, tells whose request comes with it, shows a user where they are signed in, and ends any of these sign-ins or all of them.
 
 ```bash
 composer require eugene-erg/sessions
@@ -73,7 +73,25 @@ Make them shorter, and the sessions that are there already obey too.
 - **A page on your own subdomain is not another site** for `SameSite`. If strangers may put pages there, check the `Origin` header of the requests that change something.
 - For a development without HTTPS: `new SessionCookie('session', isSecure: false)`.
 
-The token may travel otherwise, for example in a header of a mobile application: `find()` takes the token, and does not know about the cookie.
+## Not only a browser
+
+A mobile application or another server keeps the token by itself and sends it in a header:
+
+```
+Authorization: Bearer 5f1c…
+```
+
+`SessionToken` reads both, so one address serves all of them:
+
+```php
+$token = new SessionToken($cookie);
+
+$session = $sessions->find($token->read($request));
+```
+
+- **Give the token to those only who ask for it.** To an application answer with `$started->token` in the body, with `Cache-Control: no-store`. To a page of your site write the cookie and nothing else: a token that scripts can read is what an injected script steals.
+- **The header decides when it is there.** With a token that is over, the request is of a guest, even if the cookie is good.
+- An application signs out by `$sessions->end()`, and forgets the token.
 
 ## The storage
 
