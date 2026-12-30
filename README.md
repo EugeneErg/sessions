@@ -125,6 +125,10 @@ final class MySessionRepositoryTest extends TestCase
 
 `Testing\MemorySessionRepository` is for the tests of your application.
 
+## What is promised
+
+Only a major version changes the classes: their methods and the names of the parameters, how a token is hashed, and how long a session lasts by default. `SessionRepository` and `TokenSource` are for you to implement, so they get no new methods in a minor version, and `Session` no new fields. `SessionRepositoryPromises` may get new tests of what is promised already. The texts of the errors may change.
+
 ## Development
 
 ```bash
